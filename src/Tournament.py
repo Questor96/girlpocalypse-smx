@@ -186,22 +186,22 @@ class LadderTournament(Tournament):
     
     def _report_overall_results(self, worksheet: Worksheet):
         start_row = 1
-        current_row = self._write_overall_header_to_worksheet(worksheet, start_row)
-        current_row = self._write_overall_data_to_worksheet(worksheet, current_row)
+        cells = []
+        current_row = self._write_overall_header_to_worksheet(cells, start_row)
+        current_row = self._write_overall_data_to_worksheet(cells, current_row)
+        worksheet.update_cells(cells)
         self._format_overall_data_worksheet(worksheet)
     
-    def _write_overall_header_to_worksheet(self, worksheet: Worksheet, row):
-        cells = [
+    def _write_overall_header_to_worksheet(self, cells: list[Cell], row):
+        cells.extend([
             Cell(row, 1, "Rank"),
             Cell(row, 2, "Player Name"),
             Cell(row, 3, "Ladder Point Total")
-        ]
-        worksheet.update_cells(cells)
+        ])
         return row + 1
     
-    def _write_overall_data_to_worksheet(self, worksheet: Worksheet, row):
+    def _write_overall_data_to_worksheet(self, cells: list[Cell], row):
         overall_results = self._calculate_overall_results()
-        cells = []
         rank = 1
         for elem in overall_results:
             col = 1
@@ -212,8 +212,6 @@ class LadderTournament(Tournament):
             cells.append(Cell(row, col, str(elem[0])))
             row += 1
             rank += 1
-        if cells:
-            worksheet.update_cells(cells)
         return row
     
     def _format_overall_data_worksheet(self, worksheet: Worksheet):
@@ -240,12 +238,15 @@ class LadderTournament(Tournament):
 
     def _report_score_details(self, worksheet: Worksheet):
         start_row = 1
-        current_row = self._write_detail_header_to_worksheet(worksheet, start_row)
-        current_row = self._write_detail_data_to_worksheet(worksheet, current_row)
-        self._format_detail_data_worksheet(worksheet)
+        cells = []
+        current_row = self._write_detail_header_to_worksheet(cells, start_row)
+        current_row = self._write_detail_data_to_worksheet(cells, current_row)
+        if cells:
+            worksheet.update_cells(cells)
+            self._format_detail_data_worksheet(worksheet)
         # self._apply_filter_to_detail_worksheet(worksheet)  # TODO: Fix this!!
 
-    def _write_detail_header_to_worksheet(self, worksheet: Worksheet, row):
+    def _write_detail_header_to_worksheet(self, cells: list[Cell], row):
         cells = [
             Cell(row, 1, "Player Name"),
             Cell(row, 2, "Song"),
@@ -254,11 +255,9 @@ class LadderTournament(Tournament):
             Cell(row, 5, "Score"),
             Cell(row, 6, "Ladder Points"),
         ]
-        worksheet.update_cells(cells)
         return row + 1
     
-    def _write_detail_data_to_worksheet(self, worksheet: Worksheet, row):
-        cells = []
+    def _write_detail_data_to_worksheet(self, cells: list[Cell], row):
         for entrant in self.entrants:
             for score in entrant.scores[ : self.num_scores_to_count]:
                 col = 1
@@ -279,8 +278,6 @@ class LadderTournament(Tournament):
                 col += 1
                 cells.append(Cell(row, col, str(ladder_points)))
                 row += 1
-        if cells:
-            worksheet.update_cells(cells)
         return row
 
     def _format_detail_data_worksheet(self, worksheet: Worksheet):
@@ -470,15 +467,17 @@ class GauntletTournament(Tournament):
         """
         worksheet = spreadsheet.worksheet(self.name)
         row = 1
-        self._write_results_header_to_worksheet(worksheet, row)
+        cells = []
+        self._write_results_header_to_worksheet(cells, row)
         for entrant in self.entrants:
             if entrant.has_scores and entrant.can_compete:
                 row += 1
-                self._write_results_row_to_worksheet(worksheet, row, entrant)
+                self._write_results_row_to_worksheet(cells, row, entrant)
         for entrant in self.entrants:
             if entrant.has_scores and not entrant.can_compete:
                 row += 1
-                self._write_results_row_to_worksheet(worksheet, row, entrant)
+                self._write_results_row_to_worksheet(cells, row, entrant)
+        worksheet.update_cells(cells)
 
 
     # Additional public methods
@@ -505,18 +504,15 @@ class GauntletTournament(Tournament):
         self.charts = filtered_charts
 
 
-    def _write_results_header_to_worksheet(self, worksheet: Worksheet, row: int) -> None:
-        cells = []
+    def _write_results_header_to_worksheet(self, cells: list[Cell], row: int) -> None:
         col = 2
         cells.append(Cell(row, col, "Eligible for Ranking"))
         col += 1
         for song in self.songs:
             cells.append(Cell(row, col, song.title))
             col += 1
-        worksheet.update_cells(cells)
 
-    def _write_results_row_to_worksheet(self, worksheet: Worksheet, row, entrant: Entrant) -> None:
-        cells = []
+    def _write_results_row_to_worksheet(self, cells: list[Cell], row, entrant: Entrant) -> None:
         col = 1 
         cells.append(Cell(row, col, entrant.name))
         col += 1
@@ -528,9 +524,6 @@ class GauntletTournament(Tournament):
                 cells.append(Cell(row, col, str(0)))
             else:
                 cells.append(Cell(row, col, str(any_score[0].score)))
-        worksheet.update_cells(cells)
-
-
 
 
 # print info about multiple tournament eligibilities
