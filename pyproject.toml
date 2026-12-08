@@ -1,0 +1,16 @@
+[project]
+name = "girlpoc-25-scripts"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "aiohttp>=3.14.5",
+    "gspread>=6.2.1",
+    "gspread-formatting>=1.2.1",
+    "pandas>=3.1.2",
+    "pyyaml>=6.0.4",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.6",
+]

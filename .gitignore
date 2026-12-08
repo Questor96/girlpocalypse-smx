@@ -4,10 +4,10 @@
 __pycache__
 
 # Local data caching
-data/*
+data
 
 # Local log files
-logs/*
+logs
 
 # GCS Authorization
 gcs_client_secrets.json
