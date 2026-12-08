@@ -1,4 +1,5 @@
-# Virtual Environment
+# Local-only (environment stuff)
+.vscode
 .venv
 __pycache__
 
