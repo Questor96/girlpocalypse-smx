@@ -1,6 +1,7 @@
 # Local-only (environment stuff)
 .vscode
 .venv
+.ruff_cache
 __pycache__
 
 # Local data caching
@@ -9,9 +10,8 @@ data
 # Local log files
 logs
 
-# GCS Authorization
-gcs_client_secrets.json
-gcs_service_account_secrets.json
+# Local Secret store
+.secrets
 
 # Spreadsheet keys
 *_key.json
